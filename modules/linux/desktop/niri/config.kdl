@@ -193,7 +193,6 @@ binds {
     Alt+Return repeat=false { spawn "kitty" "-1"; }
     Ctrl+Alt+Return repeat=false { spawn "rly-gui"; }
     Ctrl+Alt+F repeat=false { spawn "nautilus"; }
-    Ctrl+Alt+E repeat=false { spawn "emacsclient" "-c"; }
     Ctrl+Alt+P repeat=false { spawn-sh "killall pavucontrol; pavucontrol"; }
     Alt+Shift+P repeat=false { spawn "rofi-pass"; }
     Super+Shift+S repeat=false { spawn "rofi-systemd"; }
