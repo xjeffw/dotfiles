@@ -153,6 +153,11 @@ in
       # xwayland-satellite). The helper wrappers (blackmagicraw-player etc.)
       # exec $(dirname $0)/davinci-resolve, so they pick this up too. GPU
       # compute uses ROCm OpenCL from hardware.amdgpu.opencl in "amd" mode.
+      # X11 clients get no scale from niri, so Resolve draws at 1x on the
+      # 1.6667 outputs. Resolve sets QT_SCALE_FACTOR itself from its "UI
+      # Display Scale" preference (DisplayScale in config.user.xml), which
+      # overrides the environment and only takes 100, 150 or 200 (167 is
+      # ignored), so pin that preference to 150 before each start.
       (symlinkJoin {
         name = "davinci-resolve-xcb";
         paths = [ davinci-resolve ];
@@ -160,7 +165,11 @@ in
         postBuild = ''
           rm $out/bin/davinci-resolve
           makeWrapper ${davinci-resolve}/bin/davinci-resolve $out/bin/davinci-resolve \
-            --set QT_QPA_PLATFORM xcb
+            --set QT_QPA_PLATFORM xcb \
+            --run 'conf="$HOME/.local/share/DaVinciResolve/configs/config.user.xml"
+          if [ -w "$conf" ]; then
+            ${gnused}/bin/sed -i "s|<DisplayScale>[0-9]*</DisplayScale>|<DisplayScale>150</DisplayScale>|" "$conf"
+          fi'
         '';
       })
       # Run Hub and the editors it installs inside Nixpkgs' FHS environment.
