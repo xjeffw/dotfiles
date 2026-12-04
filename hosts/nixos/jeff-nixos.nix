@@ -148,6 +148,21 @@ in
       libguestfs
       # ansel # darktable
       amdgpu_top
+      # Resolve bundles a Qt5 with only the xcb platform plugin, so it aborts at
+      # startup under the session's QT_QPA_PLATFORM=wayland-egl. Force xcb (via
+      # xwayland-satellite). The helper wrappers (blackmagicraw-player etc.)
+      # exec $(dirname $0)/davinci-resolve, so they pick this up too. GPU
+      # compute uses ROCm OpenCL from hardware.amdgpu.opencl in "amd" mode.
+      (symlinkJoin {
+        name = "davinci-resolve-xcb";
+        paths = [ davinci-resolve ];
+        nativeBuildInputs = [ makeWrapper ];
+        postBuild = ''
+          rm $out/bin/davinci-resolve
+          makeWrapper ${davinci-resolve}/bin/davinci-resolve $out/bin/davinci-resolve \
+            --set QT_QPA_PLATFORM xcb
+        '';
+      })
       # Run Hub and the editors it installs inside Nixpkgs' FHS environment.
       unityhub
       (writeShellScriptBin "unity-editor" ''
